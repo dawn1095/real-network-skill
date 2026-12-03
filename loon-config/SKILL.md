@@ -1,7 +1,7 @@
 ---
 name: loon-config
 description: >
-  编写、调试和优化 Loon（iOS/tvOS/macOS 网络工具）配置文件。当用户提到 Loon、loon 配置、INI 格式代理规则、分流策略、MitM、复写（Rewrite）、脚本（Script）、插件（Plugin）、节点筛选（Remote Filter）、策略组（Proxy Group）、DNS 配置、Scheme、或 iOS/tvOS/macOS 代理相关问题时触发。也包括排障类诉求：网络慢、不稳定、卡顿、某些节点不通/失效、自动切换、节点测速、订阅节点杂乱等。即使用户没有明确说"Loon"，只要涉及 iOS 代理配置或 Loon 格式文件，也应使用此技能。
+  编写、调试和优化 Loon（iOS/tvOS/macOS 网络工具）配置文件；macOS 客户端（**Loon4Mac** / Loon for Mac）的 TUN、DNS、双 TUN 冲突排障见 `references/loon4mac-macos.md`。当用户提到 Loon、loon 配置、INI 格式代理规则、分流策略、MitM、复写（Rewrite）、脚本（Script）、插件（Plugin）、节点筛选（Remote Filter）、策略组（Proxy Group）、DNS 配置、Scheme、或 iOS/tvOS/macOS 代理相关问题时触发。也包括排障类诉求：网络慢、不稳定、卡顿、某些节点不通/失效、自动切换、节点测速、订阅节点杂乱等。即使用户没有明确说"Loon"，只要涉及 iOS 代理配置或 Loon 格式文件，也应使用此技能。
 ---
 
 # Loon 配置技能
@@ -37,6 +37,7 @@ Loon 是 iOS/tvOS/macOS 上的网络工具，支持基于域名、IP、URL、SSI
 | 其他配置（[General]） | `references/general.md` | https://nsloon.app/docs/General/ |
 | Scheme | `references/scheme.md` | https://nsloon.app/docs/Scheme/ |
 | 排障（实战总结） | `references/troubleshooting.md` | 无官方文档，来自实战 |
+| 排障（**Loon4Mac** / macOS 专属：TUN、DNS、双 TUN） | `references/loon4mac-macos.md` | 无官方文档，来自实战 |
 
 ## 配置文件模块结构
 
@@ -100,6 +101,12 @@ Loon 是 iOS/tvOS/macOS 上的网络工具，支持基于域名、IP、URL、SSI
 3. 测速 URL 是否用了会被 302 的 `bing.com` 或墙外的 google —— 用 `http://cp.cloudflare.com/generate_204`
 4. 策略组是否三层套娃、`interval` 是否 60 秒
 5. 要"自动滤除失效节点"：Loon **没有**节点黑名单，只有 `url-test`（跳过测速失败节点）和 `fallback` 的 `max-timeout`
+
+### 排障：macOS 客户端（**Loon4Mac**）
+macOS 版结构不同（NE 的 utun + `198.19.0.3` 的 Fake-IP DNS + “Loon for Mac” VPN 服务 DNS），按 `references/loon4mac-macos.md` 先做分层判定：
+1. 端口代理 `-x http://127.0.0.1:7222` 通、TUN 直连 10s 超时 ⇒ **系统 DNS 被污染**，TUN 只能按 IP 代理；把 `Loon for Mac` 服务 DNS 设为 `198.19.0.3`
+2. 默认超时、`curl -4` 秒通 ⇒ **IPv6 死路**，`ipv6-vif = off`
+3. 全断/国内也慢 ⇒ 同机有第二个 TUN（Clash Verge / Tailscale）抢路由，只留一个
 
 ### 使用 Scheme 控制 Loon
 - 开启/关闭 VPN：`loon://on`、`loon://off`
